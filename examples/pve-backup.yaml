@@ -1,0 +1,62 @@
+guests:
+  excluded_vms: [114, 118]
+  optional_vms: [117]
+  sunday_vms: [203]
+
+host_snapshot:
+  enabled: true
+  paths:
+    - /etc/pve
+    - /usr/local/bin
+    - /etc/cron.d
+    - /etc/pve-backup.yaml
+    - /etc/network/interfaces
+    - /etc/fstab
+    - /etc/hosts
+    - /etc/systemd/system
+    - /etc/udev/rules.d
+    - /etc/modprobe.d
+    - /etc/ssh/sshd_config
+    - /etc/ssh/sshd_config.d
+
+borg:
+  repo: /mnt/backup/borg
+  passphrase_file: /root/.pve-backup/borg.passphrase
+  chunker_params: "15,23,17,4095"
+  create_retries: 2
+
+vzdump:
+  scratch_dir: /mnt/scratch/pve-backup
+  scratch_min_free_gb: 200
+  tmpdir: /var/tmp/pve-backup-vzdump
+  tmpdir_min_free_gb: 20
+  retries: 2
+
+thin_pool:
+  name: pve/data
+  min_free_percent: 15
+
+schedule:
+  guard_hours: 20
+
+retention:
+  keep_daily: 7
+  keep_weekly: 8
+  keep_monthly: 6
+
+paths:
+  state_file: /var/lib/pve-backup/state.json
+  lock_file: /run/lock/pve-backup.lock
+  log_file: /var/log/pve-backup.log
+  report_file: /var/lib/pve-backup/last_report.txt
+
+offsite:
+  remote: "BorgEncDrive:"
+  replaced_dir: "BorgEncDrive:_replaced"
+  replaced_retention_days: 30
+  upload_chunk_size: 64M
+  rclone_config: /root/.pve-backup/rclone.conf
+
+notifications:
+  webhook_url: "https://hooks.example.invalid/pve-backup"
+  webhook_policy: warn
